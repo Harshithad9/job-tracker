@@ -231,6 +231,4 @@ I used the Code0 (CodeZero) VS Code extension while working on this project, wit
 - No reminders or notifications for follow ups
 - No automated tests for the React frontend (the frontend was tested manually)
 
-## Author
 
-Harshitha D
