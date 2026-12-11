@@ -11,6 +11,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || '';
+    const isAuthRequest = /\/auth\/(login|register)(?:[/?#]|$)/.test(url);
+
+    if (error.response?.status === 401 && !isAuthRequest) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.assign('/login');
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export const getErrorMessage = (err) =>
   err.response?.data?.message || 'Something went wrong. Please try again.';
 
