@@ -160,7 +160,7 @@ npm test
 
 The tests use an in-memory MongoDB, so your real database is not touched. The first run downloads a MongoDB binary, so it needs an internet connection.
 
-**Result: 13 tests, all passing.**
+**Result: 14 tests, all passing.**
 
 Workflows covered:
 
