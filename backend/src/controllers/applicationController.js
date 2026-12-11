@@ -27,8 +27,13 @@ exports.createApplication = async (req, res, next) => {
 
 exports.getApplications = async (req, res, next) => {
   try {
-    const { status, search } = req.query;
+    const { status, search, sort } = req.query;
     const filter = { user: req.user._id };
+    const sortOptions = {
+      newest: { dateApplied: -1 },
+      oldest: { dateApplied: 1 },
+      company: { company: 1 },
+    };
 
     if (status) {
       filter.status = status;
@@ -39,7 +44,7 @@ exports.getApplications = async (req, res, next) => {
       filter.$or = [{ company: regex }, { role: regex }];
     }
 
-    const applications = await Application.find(filter).sort({ dateApplied: -1 });
+    const applications = await Application.find(filter).sort(sortOptions[sort] || sortOptions.newest);
     res.json(applications);
   } catch (err) {
     next(err);

@@ -16,6 +16,7 @@ export default function Applications() {
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [sort, setSort] = useState('newest');
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -26,7 +27,7 @@ export default function Applications() {
   const loadApplications = async () => {
     try {
       const res = await api.get('/applications', {
-        params: { search: search || undefined, status: statusFilter || undefined },
+        params: { search: search || undefined, status: statusFilter || undefined, sort },
       });
       setApplications(res.data);
       setError('');
@@ -41,7 +42,7 @@ export default function Applications() {
   useEffect(() => {
     const timer = setTimeout(loadApplications, 300);
     return () => clearTimeout(timer);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, sort]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -119,6 +120,11 @@ export default function Applications() {
               {s}
             </option>
           ))}
+        </select>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort applications">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="company">Company A-Z</option>
         </select>
       </div>
 

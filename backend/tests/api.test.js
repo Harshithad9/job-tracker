@@ -138,6 +138,46 @@ describe('Applications', () => {
     expect(bySearch.body[0].company).toBe('Google');
   });
 
+  it('sorts applications by date or company while preserving search and status filters', async () => {
+    const token = await signup();
+    const auth = { Authorization: `Bearer ${token}` };
+    const applications = [
+      { company: 'Microsoft', role: 'Developer', status: 'Interview', dateApplied: '2025-01-03' },
+      { company: 'Amazon', role: 'Developer', status: 'Applied', dateApplied: '2025-01-01' },
+      { company: 'Google', role: 'Developer', status: 'Interview', dateApplied: '2025-01-02' },
+    ];
+
+    for (const application of applications) {
+      await request(app).post('/api/applications').set(auth).send(application);
+    }
+
+    const newest = await request(app).get('/api/applications?sort=newest').set(auth);
+    expect(newest.body.map((application) => application.company)).toEqual([
+      'Microsoft',
+      'Google',
+      'Amazon',
+    ]);
+
+    const oldest = await request(app).get('/api/applications?sort=oldest').set(auth);
+    expect(oldest.body.map((application) => application.company)).toEqual([
+      'Amazon',
+      'Google',
+      'Microsoft',
+    ]);
+
+    const company = await request(app).get('/api/applications?sort=company').set(auth);
+    expect(company.body.map((application) => application.company)).toEqual([
+      'Amazon',
+      'Google',
+      'Microsoft',
+    ]);
+
+    const filtered = await request(app)
+      .get('/api/applications?search=Developer&status=Interview&sort=oldest')
+      .set(auth);
+    expect(filtered.body.map((application) => application.company)).toEqual(['Google', 'Microsoft']);
+  });
+
   it('updates and deletes an application', async () => {
     const token = await signup();
     const auth = { Authorization: `Bearer ${token}` };
