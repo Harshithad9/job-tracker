@@ -8,7 +8,7 @@ const applicationSchema = new mongoose.Schema(
     company: { type: String, required: true, trim: true },
     role: { type: String, required: true, trim: true },
     jobLink: { type: String, trim: true, default: '' },
-    dateApplied: { type: Date, default: Date.now },
+    dateApplied: { type: Date, required: true, default: Date.now },
     status: { type: String, enum: STATUSES, default: 'Applied' },
     notes: { type: String, trim: true, default: '' },
   },

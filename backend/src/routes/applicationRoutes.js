@@ -21,7 +21,7 @@ const createRules = [
   body('role').trim().notEmpty().withMessage('Role is required'),
   body('status').optional().isIn(Application.STATUSES).withMessage('Invalid status'),
   body('jobLink').optional({ values: 'falsy' }).isURL().withMessage('Job link must be a valid URL'),
-  body('dateApplied').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid date'),
+  body('dateApplied').optional({ values: 'undefined' }).isISO8601().withMessage('Invalid date'),
 ];
 
 const updateRules = [
@@ -29,7 +29,7 @@ const updateRules = [
   body('role').optional().trim().notEmpty().withMessage('Role cannot be empty'),
   body('status').optional().isIn(Application.STATUSES).withMessage('Invalid status'),
   body('jobLink').optional({ values: 'falsy' }).isURL().withMessage('Job link must be a valid URL'),
-  body('dateApplied').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid date'),
+  body('dateApplied').optional({ values: 'undefined' }).isISO8601().withMessage('Invalid date'),
 ];
 
 // /stats has to come before /:id

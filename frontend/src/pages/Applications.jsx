@@ -58,7 +58,7 @@ export default function Applications() {
       company: app.company,
       role: app.role,
       jobLink: app.jobLink || '',
-      dateApplied: app.dateApplied.slice(0, 10),
+      dateApplied: app.dateApplied ? app.dateApplied.slice(0, 10) : '',
       status: app.status,
       notes: app.notes || '',
     });
@@ -215,7 +215,7 @@ export default function Applications() {
                   )}
                 </td>
                 <td>{a.role}</td>
-                <td>{a.dateApplied.slice(0, 10)}</td>
+                <td>{a.dateApplied ? a.dateApplied.slice(0, 10) : '—'}</td>
                 <td>
                   <span className={`badge ${a.status.toLowerCase()}`}>{a.status}</span>
                 </td>

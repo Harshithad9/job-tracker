@@ -138,6 +138,61 @@ describe('Applications', () => {
     expect(bySearch.body[0].company).toBe('Google');
   });
 
+  it('ignores a non-string search query', async () => {
+    const token = await signup();
+    const auth = { Authorization: `Bearer ${token}` };
+    await request(app).post('/api/applications').set(auth).send({ company: 'Google', role: 'Dev' });
+    await request(app).post('/api/applications').set(auth).send({ company: 'Amazon', role: 'Dev' });
+
+    const res = await request(app).get('/api/applications?search=goo&search=ama').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+  });
+
+  it('rejects null and empty application dates on create and update', async () => {
+    const token = await signup();
+    const auth = { Authorization: `Bearer ${token}` };
+
+    for (const dateApplied of [null, '']) {
+      const create = await request(app)
+        .post('/api/applications')
+        .set(auth)
+        .send({ company: 'Google', role: 'Dev', dateApplied });
+      expect(create.status).toBe(400);
+    }
+
+    const created = await request(app)
+      .post('/api/applications')
+      .set(auth)
+      .send({ company: 'Google', role: 'Dev' });
+    expect(created.status).toBe(201);
+    expect(created.body.dateApplied).toBeTruthy();
+
+    for (const dateApplied of [null, '']) {
+      const update = await request(app)
+        .put(`/api/applications/${created.body._id}`)
+        .set(auth)
+        .send({ dateApplied });
+      expect(update.status).toBe(400);
+    }
+  });
+
+  it('falls back to newest-first for inherited sort keys', async () => {
+    const token = await signup();
+    const auth = { Authorization: `Bearer ${token}` };
+    await request(app)
+      .post('/api/applications')
+      .set(auth)
+      .send({ company: 'Older', role: 'Dev', dateApplied: '2025-01-01' });
+    await request(app)
+      .post('/api/applications')
+      .set(auth)
+      .send({ company: 'Newer', role: 'Dev', dateApplied: '2025-01-02' });
+
+    const res = await request(app).get('/api/applications?sort=constructor').set(auth);
+    expect(res.body.map((application) => application.company)).toEqual(['Newer', 'Older']);
+  });
+
   it('sorts applications by date or company while preserving search and status filters', async () => {
     const token = await signup();
     const auth = { Authorization: `Bearer ${token}` };

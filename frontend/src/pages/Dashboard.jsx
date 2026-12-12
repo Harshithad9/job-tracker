@@ -65,7 +65,7 @@ export default function Dashboard() {
               <tr key={a._id}>
                 <td>{a.company}</td>
                 <td>{a.role}</td>
-                <td>{a.dateApplied.slice(0, 10)}</td>
+                <td>{a.dateApplied ? a.dateApplied.slice(0, 10) : '—'}</td>
                 <td>
                   <span className={`badge ${a.status.toLowerCase()}`}>{a.status}</span>
                 </td>

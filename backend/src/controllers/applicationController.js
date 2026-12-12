@@ -39,12 +39,13 @@ exports.getApplications = async (req, res, next) => {
       filter.status = status;
     }
 
-    if (search) {
+    if (typeof search === 'string' && search) {
       const regex = new RegExp(escapeRegex(search), 'i');
       filter.$or = [{ company: regex }, { role: regex }];
     }
 
-    const applications = await Application.find(filter).sort(sortOptions[sort] || sortOptions.newest);
+    const sortKey = Object.prototype.hasOwnProperty.call(sortOptions, sort) ? sort : 'newest';
+    const applications = await Application.find(filter).sort(sortOptions[sortKey]);
     res.json(applications);
   } catch (err) {
     next(err);
